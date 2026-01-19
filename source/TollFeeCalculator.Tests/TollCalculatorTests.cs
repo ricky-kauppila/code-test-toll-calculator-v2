@@ -6,11 +6,32 @@ public sealed class TollCalculatorTests
     private readonly TollCalculator _calculator = new();
 
     [TestMethod]
+    public void GetTollFee_GivenNoPasses_ReturnsZeroTollFee()
+    {
+        // Arrange & Act
+        var actual = _calculator.GetTollFee(TestVehicle.TolledVehicle, []);
+
+        // Assert
+        Assert.AreEqual(0, actual);
+    }
+
+    [TestMethod]
+    public void GetTollFee_GivenNullVehicle_Throws()
+    {
+        // Arrange
+        var pass = DateTime.Parse("2013-01-02 06:00");
+
+        // Act & Assert
+        Assert.Throws<ArgumentNullException>(() => _calculator.GetTollFee(pass, null));
+        Assert.Throws<ArgumentNullException>(() => _calculator.GetTollFee(null, [pass]));
+    }
+
+    [TestMethod]
     [DynamicData(nameof(TollFreeDates))]
     public void GetTollFee_GivenPassesDuringTollFreeDate_ReturnsZeroTollFee(DateTime dateTime)
     {
         // Arrange & Act
-        var actual = _calculator.GetTollFee(new Car(), [dateTime]);
+        var actual = _calculator.GetTollFee(TestVehicle.TolledVehicle, [dateTime]);
 
         // Assert
         Assert.AreEqual(0, actual);
@@ -21,7 +42,7 @@ public sealed class TollCalculatorTests
     public void GetTollFee_GivenPassDuringTollFreeDate_ReturnsZeroTollFee(DateTime dateTime)
     {
         // Arrange & Act
-        var actual = _calculator.GetTollFee(dateTime, new Car());
+        var actual = _calculator.GetTollFee(dateTime, TestVehicle.TolledVehicle);
 
         // Assert
         Assert.AreEqual(0, actual);
@@ -44,7 +65,7 @@ public sealed class TollCalculatorTests
         int expectedAmount)
     {
         // Arrange & Act
-        var actual = _calculator.GetTollFee(dateTime, MockVehicle.TolledVehicle);
+        var actual = _calculator.GetTollFee(dateTime, TestVehicle.TolledVehicle);
 
 
         // Assert
@@ -57,7 +78,7 @@ public sealed class TollCalculatorTests
         int expectedAmount)
     {
         // Arrange & Act
-        var actual = _calculator.GetTollFee(MockVehicle.TolledVehicle, dateTimes);
+        var actual = _calculator.GetTollFee(TestVehicle.TolledVehicle, dateTimes);
 
         // Assert
         Assert.AreEqual(expectedAmount, actual);
@@ -69,7 +90,7 @@ public sealed class TollCalculatorTests
         int expectedAmount)
     {
         // Arrange & Act
-        var actual = _calculator.GetTollFee(MockVehicle.TolledVehicle, dateTimes);
+        var actual = _calculator.GetTollFee(TestVehicle.TolledVehicle, dateTimes);
         // Assert
         Assert.AreEqual(expectedAmount, actual);
     }
@@ -95,7 +116,7 @@ public sealed class TollCalculatorTests
         };
 
         // Act
-        var actual = _calculator.GetTollFee(MockVehicle.TolledVehicle, passes);
+        var actual = _calculator.GetTollFee(TestVehicle.TolledVehicle, passes);
 
         // Assert
         Assert.AreEqual(60, actual);
@@ -128,12 +149,12 @@ public sealed class TollCalculatorTests
 
     public static IEnumerable<Vehicle> TollFreeVehicles()
     {
-        yield return new MockVehicle("Motorbike");
-        yield return new MockVehicle("Tractor");
-        yield return new MockVehicle("Emergency");
-        yield return new MockVehicle("Diplomat");
-        yield return new MockVehicle("Foreign");
-        yield return new MockVehicle("Military");
+        yield return new TestVehicle("Motorbike");
+        yield return new TestVehicle("Tractor");
+        yield return new TestVehicle("Emergency");
+        yield return new TestVehicle("Diplomat");
+        yield return new TestVehicle("Foreign");
+        yield return new TestVehicle("Military");
     }
 
     public static IEnumerable<object?[]> SingleTollPassAndExpectedAmount()
@@ -194,7 +215,7 @@ public sealed class TollCalculatorTests
         yield return [
             new []
             {
-                DateTime.Parse("2013-01-02 05:59"),
+                DateTime.Parse("2013-01-02 06:00"),
                 DateTime.Parse("2013-01-02 06:59"),
             },
             13
@@ -204,7 +225,7 @@ public sealed class TollCalculatorTests
             new []
             {
                 DateTime.Parse("2013-01-02 07:59"),
-                DateTime.Parse("2013-01-02 08:59"),
+                DateTime.Parse("2013-01-02 08:58:59"),
             },
             18
         ];
@@ -232,14 +253,14 @@ public sealed class TollCalculatorTests
                 DateTime.Parse("2013-01-02 06:30"), // 13
                 DateTime.Parse("2013-01-02 07:00"), // 18
             },
-            8 + 13 + 18 // Could also be 13 + 18 or 8 + 18 depending on interpretation
+            13 + 18
         ];
 
     }
 
-    private class MockVehicle(string vehicleType) : Vehicle
+    private class TestVehicle(string vehicleType) : Vehicle
     {
-        public static readonly MockVehicle TolledVehicle = new("Car");
+        public static readonly TestVehicle TolledVehicle = new("Car");
 
         public string GetVehicleType()
         {

@@ -3,52 +3,49 @@
 
 public class TollCalculator
 {
-
     ///Calculate the total toll fee for one day
     /// <param name="vehicle">the vehicle</param>
     /// <param name="dates">date and time of all passes on one day</param>
     /// <returns>the total toll fee for that day</returns>
-    public int GetTollFee(Vehicle vehicle, DateTime[] dates)
+    public int GetTollFee(Vehicle? vehicle, DateTime[] dates)
     {
-        DateTime intervalStart = dates[0];
-        int totalFee = 0;
-        foreach (DateTime date in dates)
+        ArgumentNullException.ThrowIfNull(vehicle);
+        if (dates.Length == 0)
         {
-            int nextFee = GetTollFee(date, vehicle);
-            int tempFee = GetTollFee(intervalStart, vehicle);
-
-            long diffInMillies = date.Millisecond - intervalStart.Millisecond;
-            long minutes = diffInMillies / 1000 / 60;
-
-            if (minutes <= 60)
-            {
-                if (totalFee > 0) totalFee -= tempFee;
-                if (nextFee >= tempFee) tempFee = nextFee;
-                totalFee += tempFee;
-            }
-            else
-            {
-                totalFee += nextFee;
-            }
+            return 0;
         }
-        if (totalFee > 60) totalFee = 60;
-        return totalFee;
+
+        var tollIntervals = new List<TollInterval>();
+        foreach (var dateTime in dates.OrderBy(d => d))
+        {
+            var tollFee = GetTollFee(dateTime, vehicle);
+            if (tollFee == 0)
+            {
+                continue;
+            }
+
+            if (tollIntervals.Count == 0)
+            {
+                tollIntervals.Add(TollInterval.OneHour(dateTime));
+            }
+
+            var interval = tollIntervals[^1];
+            if (!interval.IsInInterval(dateTime))
+            {
+                interval = TollInterval.OneHour(dateTime);
+                tollIntervals.Add(interval);
+            }
+
+            interval.UpdateFee(GetTollFee(dateTime, vehicle));
+        }
+
+        return Math.Min(60, tollIntervals.Sum(t => t.Fee));
     }
 
-    private bool IsTollFreeVehicle(Vehicle vehicle)
+    public int GetTollFee(DateTime date, Vehicle? vehicle)
     {
-        if (vehicle == null) return false;
-        String vehicleType = vehicle.GetVehicleType();
-        return vehicleType.Equals(TollFreeVehicles.Motorbike.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Tractor.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Emergency.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Diplomat.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Foreign.ToString()) ||
-               vehicleType.Equals(TollFreeVehicles.Military.ToString());
-    }
+        ArgumentNullException.ThrowIfNull(vehicle);
 
-    public int GetTollFee(DateTime date, Vehicle vehicle)
-    {
         if (IsTollFreeDate(date) || IsTollFreeVehicle(vehicle)) return 0;
 
         int hour = date.Hour;
@@ -64,6 +61,17 @@ public class TollCalculator
         else if (hour == 17 && minute >= 0 && minute <= 59) return 13;
         else if (hour == 18 && minute >= 0 && minute <= 29) return 8;
         else return 0;
+    }
+
+    private bool IsTollFreeVehicle(Vehicle vehicle)
+    {
+        String vehicleType = vehicle.GetVehicleType();
+        return vehicleType.Equals(TollFreeVehicles.Motorbike.ToString()) ||
+               vehicleType.Equals(TollFreeVehicles.Tractor.ToString()) ||
+               vehicleType.Equals(TollFreeVehicles.Emergency.ToString()) ||
+               vehicleType.Equals(TollFreeVehicles.Diplomat.ToString()) ||
+               vehicleType.Equals(TollFreeVehicles.Foreign.ToString()) ||
+               vehicleType.Equals(TollFreeVehicles.Military.ToString());
     }
 
     private Boolean IsTollFreeDate(DateTime date)
