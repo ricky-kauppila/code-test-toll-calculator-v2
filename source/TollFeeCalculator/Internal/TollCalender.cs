@@ -1,7 +1,9 @@
-﻿namespace TollFeeCalculator;
+﻿using TollFeeCalculator.Abstractions;
+
+namespace TollFeeCalculator.Internal;
 
 // TODO: Ticket-123 Use a more flexible approach for holidays and weekends. 
-public class TollCalender : ITollCalender
+internal class DefaultTollCalender : ITollCalender
 {
     public bool IsTollFreeDate(DateTime date)
     {

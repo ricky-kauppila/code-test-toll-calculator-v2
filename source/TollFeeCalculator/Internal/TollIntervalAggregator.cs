@@ -1,6 +1,6 @@
-﻿namespace TollFeeCalculator;
+﻿namespace TollFeeCalculator.Internal;
 
-public class TollIntervalAggregator
+internal class TollIntervalAggregator
 {
     private readonly List<TollFeeRegistration> _registrations = [];
 
@@ -22,7 +22,7 @@ public class TollIntervalAggregator
                 continue;
             }
 
-            var newInterval = TollInterval.OneHour(
+            var newInterval = TollInterval.OneHourFrom(
                 registration.DateTime, 
                 registration.Fee
             );

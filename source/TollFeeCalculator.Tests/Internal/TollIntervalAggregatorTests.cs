@@ -1,4 +1,7 @@
-﻿namespace TollFeeCalculator.Tests;
+﻿using TollFeeCalculator.Internal;
+using TollFeeCalculator.Tests.Framework;
+
+namespace TollFeeCalculator.Tests.Internal;
 
 [TestClass]
 public class TollIntervalAggregatorTests
@@ -9,8 +12,8 @@ public class TollIntervalAggregatorTests
         // Arrange
         var expected = new[]
         {
-            TollInterval.OneHour(DateTime.Parse("2026-01-19 05:00"), 3),
-            TollInterval.OneHour(DateTime.Parse("2026-01-19 06:00"), 12)
+            TollInterval.OneHourFrom(DateTime.Parse("2026-01-19 05:00"), 3),
+            TollInterval.OneHourFrom(DateTime.Parse("2026-01-19 06:00"), 12)
         };
 
         var aggregator = new TollIntervalAggregator();

@@ -1,8 +1,9 @@
 ﻿using System.Collections;
+using TollFeeCalculator.Internal;
 
-namespace TollFeeCalculator.Tests;
+namespace TollFeeCalculator.Tests.Framework;
 
-public class TollIntervalComparer : 
+internal class TollIntervalComparer : 
     IEqualityComparer<TollInterval>, 
     IEqualityComparer, 
     IComparer

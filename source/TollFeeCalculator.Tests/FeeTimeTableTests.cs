@@ -1,4 +1,6 @@
-﻿namespace TollFeeCalculator.Tests;
+﻿using TollFeeCalculator.Tests.Framework;
+
+namespace TollFeeCalculator.Tests;
 
 [TestClass]
 public class FeeTimeTableTests(TestContext testContext)

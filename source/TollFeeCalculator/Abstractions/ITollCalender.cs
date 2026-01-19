@@ -1,4 +1,4 @@
-﻿namespace TollFeeCalculator;
+﻿namespace TollFeeCalculator.Abstractions;
 
 public interface ITollCalender
 {

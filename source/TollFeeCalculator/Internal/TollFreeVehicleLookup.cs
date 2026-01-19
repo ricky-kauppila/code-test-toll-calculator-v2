@@ -1,6 +1,8 @@
-﻿namespace TollFeeCalculator;
+﻿using TollFeeCalculator.Abstractions;
 
-public class TollFreeVehicleLookup : ITollFreeVehicleLookup
+namespace TollFeeCalculator.Internal;
+
+internal class DefaultTollFreeVehicleLookup : ITollFreeVehicleLookup
 {
     public bool IsTollFreeVehicle(Vehicle vehicle)
     {

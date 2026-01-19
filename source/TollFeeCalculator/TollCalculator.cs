@@ -1,4 +1,6 @@
 ﻿using TollFeeCalculator;
+using TollFeeCalculator.Abstractions;
+using TollFeeCalculator.Internal;
 #pragma warning disable CA1050
 #pragma warning disable IDE0130
 public class TollCalculator
@@ -21,8 +23,8 @@ public class TollCalculator
             .WithFee(new TimeOnly(17, 00), new TimeOnly(18, 00), 13)
             .WithFee(new TimeOnly(18, 00), new TimeOnly(18, 30), 8);
 
-        _tollCalender = new TollCalender();
-        _tollFreeVehicleLookup = new TollFreeVehicleLookup();
+        _tollCalender = new DefaultTollCalender();
+        _tollFreeVehicleLookup = new DefaultTollFreeVehicleLookup();
     }
 
     public TollCalculator(
