@@ -1,12 +1,12 @@
 ﻿using TollFeeCalculator;
-
+#pragma warning disable CA1050
 #pragma warning disable IDE0130
-
 public class TollCalculator
 {
     private const int MaxDailyFee = 60;
-    private readonly ITollCalender _tollCalender;
     private readonly FeeTimeTable _feeTimeTable;
+    private readonly ITollCalender _tollCalender;
+    private readonly ITollFreeVehicleLookup _tollFreeVehicleLookup;
 
     public TollCalculator()
     {
@@ -22,12 +22,17 @@ public class TollCalculator
             .WithFee(new TimeOnly(18, 00), new TimeOnly(18, 30), 8);
 
         _tollCalender = new TollCalender();
+        _tollFreeVehicleLookup = new TollFreeVehicleLookup();
     }
 
-    public TollCalculator(FeeTimeTable feeTimeTable, ITollCalender tollCalender)
+    public TollCalculator(
+        FeeTimeTable feeTimeTable,
+        ITollCalender tollCalender,
+        ITollFreeVehicleLookup tollFreeVehicleLookup)
     {
         _feeTimeTable = feeTimeTable;
         _tollCalender = tollCalender;
+        _tollFreeVehicleLookup = tollFreeVehicleLookup;
     }
 
     ///Calculate the total toll fee for one day
@@ -46,7 +51,7 @@ public class TollCalculator
         foreach (var dateTime in dates)
         {
             tollFees.RegisterTollPassing(
-                dateTime, 
+                dateTime,
                 GetTollFee(dateTime, vehicle)
             );
         }
@@ -54,41 +59,18 @@ public class TollCalculator
         var totalFee = tollFees
             .AggregateHourly()
             .Sum(f => f.Fee);
-        
+
         return Math.Min(MaxDailyFee, totalFee);
     }
 
     public int GetTollFee(DateTime date, Vehicle? vehicle)
     {
         ArgumentNullException.ThrowIfNull(vehicle);
-        if (_tollCalender.IsTollFreeDate(date) || IsTollFreeVehicle(vehicle))
-        {
-            return 0;
-        }
 
-        return _feeTimeTable.TryGetFee(TimeOnly.FromDateTime(date), out var fee) ?
+        return !_tollCalender.IsTollFreeDate(date) &&
+               !_tollFreeVehicleLookup.IsTollFreeVehicle(vehicle) &&
+               _feeTimeTable.TryGetFee(TimeOnly.FromDateTime(date), out var fee) ?
             fee :
             0;
-    }
-
-    private static bool IsTollFreeVehicle(Vehicle vehicle)
-    {
-        var vehicleType = vehicle.GetVehicleType();
-        return vehicleType.Equals(nameof(TollFreeVehicles.Motorbike)) ||
-               vehicleType.Equals(nameof(TollFreeVehicles.Tractor)) ||
-               vehicleType.Equals(nameof(TollFreeVehicles.Emergency)) ||
-               vehicleType.Equals(nameof(TollFreeVehicles.Diplomat)) ||
-               vehicleType.Equals(nameof(TollFreeVehicles.Foreign)) ||
-               vehicleType.Equals(nameof(TollFreeVehicles.Military));
-    }
-
-    private enum TollFreeVehicles
-    {
-        Motorbike = 0,
-        Tractor = 1,
-        Emergency = 2,
-        Diplomat = 3,
-        Foreign = 4,
-        Military = 5
     }
 }
