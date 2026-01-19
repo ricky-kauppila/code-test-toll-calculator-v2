@@ -4,6 +4,22 @@
 
 public class TollCalculator
 {
+    private readonly FeeTimeTable _feeTimeTable;
+
+    public TollCalculator()
+    {
+        _feeTimeTable = new FeeTimeTable()
+            .WithFee(new TimeOnly(06, 00), new TimeOnly(06, 30), 8)
+            .WithFee(new TimeOnly(06, 30), new TimeOnly(07, 00), 13)
+            .WithFee(new TimeOnly(07, 00), new TimeOnly(08, 00), 18)
+            .WithFee(new TimeOnly(08, 00), new TimeOnly(08, 30), 13)
+            .WithFee(new TimeOnly(08, 30), new TimeOnly(15, 00), 8)
+            .WithFee(new TimeOnly(15, 00), new TimeOnly(15, 30), 13)
+            .WithFee(new TimeOnly(15, 30), new TimeOnly(17, 00), 18)
+            .WithFee(new TimeOnly(17, 00), new TimeOnly(18, 00), 13)
+            .WithFee(new TimeOnly(18, 00), new TimeOnly(18, 30), 8);
+    }
+
     ///Calculate the total toll fee for one day
     /// <param name="vehicle">the vehicle</param>
     /// <param name="dates">date and time of all passes on one day</param>
@@ -52,33 +68,9 @@ public class TollCalculator
             return 0;
         }
 
-        var hour = date.Hour;
-        var minute = date.Minute;
-
-        switch (hour)
-        {
-            case 6 when minute is >= 0 and <= 29:
-                return 8;
-            case 6 when minute is >= 30 and <= 59:
-                return 13;
-            case 7 when minute is >= 0 and <= 59:
-                return 18;
-            case 8 when minute is >= 0 and <= 29:
-                return 13;
-            case >= 8 and <= 14 when minute is >= 30 and <= 59:
-                return 8;
-            case 15 when minute is >= 0 and <= 29:
-                return 13;
-            case 15 when minute >= 0:
-            case 16 when minute <= 59:
-                return 18;
-            case 17 when minute is >= 0 and <= 59:
-                return 13;
-            case 18 when minute is >= 0 and <= 29:
-                return 8;
-            default:
-                return 0;
-        }
+        return _feeTimeTable.TryGetFee(TimeOnly.FromDateTime(date), out var fee) ? 
+            fee : 
+            0;
     }
 
     private static bool IsTollFreeVehicle(Vehicle vehicle)
