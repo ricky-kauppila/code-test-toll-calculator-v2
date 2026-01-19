@@ -4,6 +4,7 @@
 
 public class TollCalculator
 {
+    private const int MaxDailyFee = 60;
     private readonly ITollCalender _tollCalender;
     private readonly FeeTimeTable _feeTimeTable;
 
@@ -41,31 +42,20 @@ public class TollCalculator
             return 0;
         }
 
-        var tollIntervals = new List<TollInterval>();
-        foreach (var dateTime in dates.OrderBy(d => d))
+        var tollFees = new TollIntervalAggregator();
+        foreach (var dateTime in dates)
         {
-            var tollFee = GetTollFee(dateTime, vehicle);
-            if (tollFee == 0)
-            {
-                continue;
-            }
-
-            if (tollIntervals.Count == 0)
-            {
-                tollIntervals.Add(TollInterval.OneHour(dateTime));
-            }
-
-            var interval = tollIntervals[^1];
-            if (!interval.IsInInterval(dateTime))
-            {
-                interval = TollInterval.OneHour(dateTime);
-                tollIntervals.Add(interval);
-            }
-
-            interval.UpdateFee(GetTollFee(dateTime, vehicle));
+            tollFees.RegisterTollPassing(
+                dateTime, 
+                GetTollFee(dateTime, vehicle)
+            );
         }
 
-        return Math.Min(60, tollIntervals.Sum(t => t.Fee));
+        var totalFee = tollFees
+            .AggregateHourly()
+            .Sum(f => f.Fee);
+        
+        return Math.Min(MaxDailyFee, totalFee);
     }
 
     public int GetTollFee(DateTime date, Vehicle? vehicle)
@@ -76,8 +66,8 @@ public class TollCalculator
             return 0;
         }
 
-        return _feeTimeTable.TryGetFee(TimeOnly.FromDateTime(date), out var fee) ? 
-            fee : 
+        return _feeTimeTable.TryGetFee(TimeOnly.FromDateTime(date), out var fee) ?
+            fee :
             0;
     }
 

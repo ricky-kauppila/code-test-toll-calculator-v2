@@ -15,7 +15,8 @@ public class TollIntervalTests
         {
             _ = new TollInterval(
                 start,
-                end);
+                end,
+                10);
         });
     }
 
@@ -25,7 +26,7 @@ public class TollIntervalTests
     public void CreateOnHourInterval_CreatesExpectedInterval(DateTime start, DateTime end)
     {
         // Arrange & Act
-        var result = TollInterval.OneHour(start);
+        var result = TollInterval.OneHour(start, 10);
 
         // Assert
         Assert.AreEqual(start, result.Start);
@@ -39,7 +40,7 @@ public class TollIntervalTests
     public void IsInInterval_GivenDateTimeInInterval_ReturnsTrue(DateTime input)
     {
         // Arrange
-        var interval = TollInterval.OneHour(TenAm);
+        var interval = TollInterval.OneHour(TenAm, 10);
 
         // Act
         var result = interval.IsInInterval(input);
@@ -56,7 +57,7 @@ public class TollIntervalTests
     public void IsInInterval_GivenDateTimeOutsideInterval_ReturnsFalse(DateTime input)
     {
         // Arrange
-        var interval = TollInterval.OneHour(TenAm);
+        var interval = TollInterval.OneHour(TenAm, 10);
 
         // Act
         var result = interval.IsInInterval(input);
@@ -69,12 +70,11 @@ public class TollIntervalTests
     public void UpdateFee_GivenHigherValue_UpdatesFee()
     {
         // Arrange
-        var interval = TollInterval.OneHour(TenAm);
-        interval.UpdateFee(10);
-     
+        var interval = TollInterval.OneHour(TenAm, 10);
+
         // Act
         interval.UpdateFee(20);
-        
+
         // Assert
         Assert.AreEqual(20, interval.Fee);
     }
@@ -83,12 +83,11 @@ public class TollIntervalTests
     public void UpdateFee_GivenLowerValue_DoesNotUpdateFee()
     {
         // Arrange
-        var interval = TollInterval.OneHour(TenAm);
-        interval.UpdateFee(20);
-        
+        var interval = TollInterval.OneHour(TenAm, 20);
+
         // Act
         interval.UpdateFee(10);
-        
+
         // Assert
         Assert.AreEqual(20, interval.Fee);
     }

@@ -4,11 +4,13 @@ public sealed class TollInterval
 {
     /// <param name="start">Inclusive point in time when interval starts</param>
     /// <param name="end">Exclusive point in time when interval ends</param>
-    public TollInterval(DateTime start, DateTime end)
+    /// <param name="fee"></param>
+    public TollInterval(DateTime start, DateTime end, int fee)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(start, end);
         Start = start;
         End = end;
+        Fee = fee;
     }
 
     public DateTime Start { get; }
@@ -28,8 +30,8 @@ public sealed class TollInterval
         }
     }
 
-    public static TollInterval OneHour(DateTime start)
+    public static TollInterval OneHour(DateTime start, int fee)
     {
-        return new TollInterval(start, start.AddHours(1));
+        return new TollInterval(start, start.AddHours(1), fee);
     }
 }
